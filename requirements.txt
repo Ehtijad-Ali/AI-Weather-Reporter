@@ -1,0 +1,11 @@
+streamlit
+streamlit-webrtc
+numpy
+pandas
+matplotlib
+requests
+python-dotenv
+soundfile
+SpeechRecognition
+google-generativeai
+
