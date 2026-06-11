@@ -26,21 +26,21 @@ matplotlib.use('Agg')
 # 🔑 API Keys & Configuration
 # ========================
 
-def get_config_value(name: str, default: str = "") -> str:
-    """Get secrets from Streamlit deployment first, then environment."""
-    value = default
+def get_config_value(name: str, default: str = "") -> tuple[str, str]:
+    """Get value from Streamlit secrets first, then from environment."""
     try:
-        value = st.secrets.get(name, default)
+        if name in st.secrets:
+            return str(st.secrets[name]).strip(), "secrets"
     except Exception:
-        value = default
-    if not value:
-        value = os.getenv(name, default)
-    return value.strip()
+        pass
+
+    return os.getenv(name, default).strip(), "env"
 
 # Load API keys from deployment secrets or environment variables
-GEMINI_API_KEY = get_config_value("GEMINI_API_KEY")
-TOMORROW_API_KEY = get_config_value("TOMORROW_API_KEY")
-CACHE_EXPIRY = int(get_config_value("CACHE_EXPIRY", "3600"))
+GEMINI_API_KEY, GEMINI_SOURCE = get_config_value("GEMINI_API_KEY")
+TOMORROW_API_KEY, TOMORROW_SOURCE = get_config_value("TOMORROW_API_KEY")
+CACHE_EXPIRY, _ = get_config_value("CACHE_EXPIRY", "3600")
+CACHE_EXPIRY = int(CACHE_EXPIRY)
 
 # Validate API keys on startup
 def validate_api_keys():
@@ -71,6 +71,11 @@ def validate_api_keys():
 if "api_keys_validated" not in st.session_state:
     validate_api_keys()
     st.session_state.api_keys_validated = True
+
+# Show secret source in deployment for debugging only
+st.sidebar.markdown("**Secret source:**")
+st.sidebar.write(f"Gemini: {GEMINI_SOURCE}")
+st.sidebar.write(f"Tomorrow.io: {TOMORROW_SOURCE}")
 
 # Configure Gemini
 try:
