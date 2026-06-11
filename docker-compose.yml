@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  aiweather:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - TOMORROW_API_KEY=${TOMORROW_API_KEY}
+      - AIWEATHER_LOG_TO_FILE=true
+      - CACHE_EXPIRY=3600
+    volumes:
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
