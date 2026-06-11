@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 import streamlit as st
 import pandas as pd
 
-# Load environment variables from .env file
+# Load environment variables from .env file for local development
 load_dotenv()
 
 # Use a non-interactive backend for Matplotlib for Streamlit compatibility
@@ -26,10 +26,21 @@ matplotlib.use('Agg')
 # 🔑 API Keys & Configuration
 # ========================
 
-# Load API keys from environment variables (secure)
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-TOMORROW_API_KEY = os.getenv("TOMORROW_API_KEY", "").strip()
-CACHE_EXPIRY = int(os.getenv("CACHE_EXPIRY", "3600"))
+def get_config_value(name: str, default: str = "") -> str:
+    """Get secrets from Streamlit deployment first, then environment."""
+    value = default
+    try:
+        value = st.secrets.get(name, default)
+    except Exception:
+        value = default
+    if not value:
+        value = os.getenv(name, default)
+    return value.strip()
+
+# Load API keys from deployment secrets or environment variables
+GEMINI_API_KEY = get_config_value("GEMINI_API_KEY")
+TOMORROW_API_KEY = get_config_value("TOMORROW_API_KEY")
+CACHE_EXPIRY = int(get_config_value("CACHE_EXPIRY", "3600"))
 
 # Validate API keys on startup
 def validate_api_keys():
